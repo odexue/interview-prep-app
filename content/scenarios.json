@@ -1,0 +1,241 @@
+[
+  {
+    "id": "internal-developer-platform",
+    "title": "Internal developer platform with golden paths",
+    "difficulty": "staff",
+    "prompt": "Your company has 400 engineers across 60 teams. Every team builds its own CI pipelines, Kubernetes manifests and observability setup, and it takes about three weeks to get a new service into production. Design an internal developer platform (IDP) that gives teams a self-service \"golden path\" from repository creation to a production service, without blocking teams that have legitimate special needs.",
+    "focusAreas": [
+      "What problem you solve first, and how you know",
+      "Golden path: templates, scaffolding, CI/CD, runtime, observability by default",
+      "Abstraction level: how much of Kubernetes do you hide?",
+      "Escape hatches for teams off the golden path",
+      "Service catalog and ownership metadata",
+      "Adoption strategy and success metrics (time to first deploy, DORA metrics)",
+      "Platform team topology and roadmap"
+    ],
+    "hints": [
+      "Start by asking what the three weeks are actually spent on: waiting, approvals or toil?",
+      "A thin, opinionated path that covers 80% of services beats a flexible one nobody can learn.",
+      "Think about how existing services migrate onto the platform, not just new ones."
+    ]
+  },
+  {
+    "id": "multi-tenant-kubernetes",
+    "title": "Multi-tenant Kubernetes platform",
+    "difficulty": "staff",
+    "prompt": "Design a shared Kubernetes platform for about 80 product teams running 1,500 services across three regions. Teams must not be able to affect each other's workloads, security must pass a SOC 2 audit, and the platform team is six engineers.",
+    "focusAreas": [
+      "Tenancy model: namespace-per-team vs cluster-per-team vs hybrid",
+      "Isolation: RBAC, NetworkPolicies, resource quotas and LimitRanges, Pod Security Standards",
+      "Noisy neighbors and fair scheduling",
+      "Cluster fleet management, upgrades and version skew",
+      "Policy as code (admission control with OPA Gatekeeper or Kyverno)",
+      "Cost allocation and chargeback",
+      "Operating it with a six-person team"
+    ],
+    "hints": [
+      "What is the blast radius of a bad cluster upgrade in each tenancy model?",
+      "Soft multi-tenancy (namespaces) and hard multi-tenancy (separate clusters) suit different trust levels.",
+      "Think about how you upgrade 1,500 services' clusters without a flag day."
+    ]
+  },
+  {
+    "id": "cicd-at-scale",
+    "title": "CI/CD system for 1,000 services",
+    "difficulty": "staff",
+    "prompt": "Design the CI/CD system for an organization with 1,000 microservices in a mix of a monorepo and many polyrepos. There are 20,000 builds a day, p50 build time is 25 minutes, and flaky tests block about 15% of merges. Leadership wants faster, safer delivery.",
+    "focusAreas": [
+      "Build execution: autoscaling runners, isolation, caching (remote build cache)",
+      "Monorepo: affected-target detection and incremental builds",
+      "Flaky test detection, quarantine and ownership",
+      "Artifact management, provenance and supply-chain security (SLSA, signing)",
+      "Deployment pipeline: environments, promotion, approvals",
+      "Cost of compute vs developer wait time",
+      "Metrics: lead time, change failure rate, queue time"
+    ],
+    "hints": [
+      "Break the 25 minutes down: queue time, checkout, dependency install, build, test.",
+      "Flaky tests are a social problem as much as a technical one. Who owns a quarantined test?",
+      "Builds should be hermetic before caching can be trusted."
+    ]
+  },
+  {
+    "id": "progressive-delivery",
+    "title": "Progressive delivery and automated rollback",
+    "difficulty": "senior-staff",
+    "prompt": "Your company's deploys cause about 60% of incidents. Design a progressive delivery system that lets 200 services roll out changes gradually (canary, percentage rollouts, regional waves) and automatically roll back bad releases before most users notice.",
+    "focusAreas": [
+      "Traffic shifting mechanisms (service mesh, load balancer, client-side)",
+      "Canary analysis: which signals, baselines, statistical comparison",
+      "Rollout orchestration across regions and cells",
+      "Automated rollback triggers and their false positives",
+      "Database schema and config changes, which can't simply be rolled back",
+      "Integration with feature flags",
+      "Adoption: making it the default path"
+    ],
+    "hints": [
+      "Compare the canary against a baseline running the old version at the same time, not against yesterday.",
+      "Low-traffic services make statistical canary analysis hard. What do you do for them?",
+      "Expand/contract migrations decouple schema changes from code deploys."
+    ]
+  },
+  {
+    "id": "secrets-management",
+    "title": "Secrets management platform",
+    "difficulty": "staff",
+    "prompt": "Secrets (database passwords, API keys, TLS keys) are currently stored in environment files, CI variables and a few hand-run Vault instances. A recent leak of a long-lived key in a log triggered an audit. Design a secrets management platform for 300 services on Kubernetes and VMs across two clouds.",
+    "focusAreas": [
+      "Workload identity: how a service proves who it is (SPIFFE, cloud IAM, Kubernetes service accounts)",
+      "Dynamic, short-lived credentials vs static secrets",
+      "Secret delivery: sidecar, CSI driver, SDK, environment variables",
+      "Rotation without downtime",
+      "Break-glass access and auditing",
+      "High availability: what happens when the secrets service is down?",
+      "Migrating 300 services off the current mess"
+    ],
+    "hints": [
+      "The best secret is one that doesn't exist: prefer identity-based access over shared keys.",
+      "If the secrets store is a hard dependency at startup, it becomes your most critical service.",
+      "Rotation is only safe if consumers can handle two valid credentials at once."
+    ]
+  },
+  {
+    "id": "observability-pipeline",
+    "title": "Observability pipeline at scale",
+    "difficulty": "staff",
+    "prompt": "Design the metrics, logs and traces platform for 2,000 services emitting 5 TB of logs a day, 50 million active time series and 200,000 spans per second. The observability bill has doubled in a year and engineers still say they can't debug incidents.",
+    "focusAreas": [
+      "Collection: OpenTelemetry agents and collectors, push vs pull",
+      "Cardinality control for metrics",
+      "Sampling strategy for traces (head vs tail sampling)",
+      "Log pipeline: parsing, routing, retention tiers, hot vs cold storage",
+      "Correlation between metrics, logs and traces",
+      "Cost controls and showback per team",
+      "SLOs and alerting built on top"
+    ],
+    "hints": [
+      "Find out which data is actually queried during incidents before deciding what to keep.",
+      "One label with user IDs can multiply your time series count by millions.",
+      "Tail sampling keeps the interesting traces (errors, slow) but needs buffering at the collector."
+    ]
+  },
+  {
+    "id": "service-mesh-rollout",
+    "title": "Service mesh rollout",
+    "difficulty": "staff",
+    "prompt": "Security requires mutual TLS between all services, and several teams want retries, timeouts and traffic shifting without code changes. Design how you would introduce a service mesh to 600 existing services on Kubernetes, some of which talk to legacy VMs.",
+    "focusAreas": [
+      "Whether a mesh is the right answer at all (alternatives: libraries, eBPF, gateway-only)",
+      "Sidecar vs sidecarless (ambient) data planes",
+      "Certificate issuance and rotation",
+      "Permissive-to-strict mTLS migration",
+      "Mesh expansion to VMs",
+      "Latency and resource overhead",
+      "Failure modes of the control plane"
+    ],
+    "hints": [
+      "Roll out in permissive mode first and measure which traffic is still plaintext.",
+      "What happens to running traffic if the control plane is down for an hour?",
+      "Retries configured in the mesh and in the application can multiply load during an outage."
+    ]
+  },
+  {
+    "id": "iac-platform",
+    "title": "Infrastructure-as-code platform and drift detection",
+    "difficulty": "staff",
+    "prompt": "Forty teams manage cloud infrastructure with Terraform in their own repositories, with state files in assorted buckets, inconsistent modules and frequent console changes that cause drift. Design an infrastructure-as-code platform that makes infrastructure changes safe, reviewable and self-service.",
+    "focusAreas": [
+      "State management, locking and blast radius (state splitting)",
+      "Module registry, versioning and golden modules",
+      "Plan/apply workflow: PR-based automation, approvals, policy checks",
+      "Policy as code (OPA, Sentinel, Checkov) and guardrails",
+      "Drift detection and reconciliation",
+      "Credentials for the apply runners",
+      "Alternatives: Crossplane, Pulumi, cloud-native controllers"
+    ],
+    "hints": [
+      "A single giant state file means one bad plan can touch everything.",
+      "Who is allowed to apply, and with which cloud credentials?",
+      "Detecting drift is easy. Deciding whether to overwrite it or import it is the hard part."
+    ]
+  },
+  {
+    "id": "preview-environments",
+    "title": "Ephemeral preview environments",
+    "difficulty": "senior",
+    "prompt": "Product teams want a full, isolated preview environment for every pull request so reviewers, designers and QA can try changes before merge. A typical change touches one of 120 services, but the product needs about 40 of them to run. Design the system.",
+    "focusAreas": [
+      "Full copies vs shared baseline with request routing (header-based routing)",
+      "Data: seeding, anonymization, shared vs per-environment databases",
+      "Spin-up time and cost controls (TTL, scale to zero)",
+      "Third-party dependencies and secrets in previews",
+      "Integration with CI and pull requests",
+      "Cleanup and garbage collection"
+    ],
+    "hints": [
+      "Deploying 40 services per PR is expensive. Can you deploy only the changed service and route to a shared baseline?",
+      "Context propagation (for example, a routing header) has to flow through every service and queue.",
+      "Forgotten environments are the main cost driver. Design cleanup first."
+    ]
+  },
+  {
+    "id": "feature-flags",
+    "title": "Feature flag service",
+    "difficulty": "senior",
+    "prompt": "Design an internal feature flag service used by 300 services and the web and mobile apps. Flags are evaluated about 2 million times per second at peak, must support targeting rules and percentage rollouts, and a flag change must reach all services within a few seconds.",
+    "focusAreas": [
+      "Local evaluation in SDKs vs remote evaluation",
+      "Flag configuration distribution (streaming, polling, CDN)",
+      "Consistent bucketing for percentage rollouts",
+      "Behavior when the flag service is unreachable",
+      "Audit, approvals and kill switches",
+      "Flag lifecycle and cleanup of stale flags",
+      "Client-side (mobile) constraints"
+    ],
+    "hints": [
+      "Two million evaluations per second should never be two million network calls.",
+      "Hashing a stable key (user ID plus flag key) gives consistent bucketing without storing assignments.",
+      "Every SDK needs a safe default for when it has never received configuration."
+    ]
+  },
+  {
+    "id": "cost-attribution",
+    "title": "Cloud cost attribution platform",
+    "difficulty": "staff",
+    "prompt": "Cloud spend is $40M a year and growing 35% annually. Finance can't tell which teams or products drive the cost, and shared infrastructure such as Kubernetes clusters, databases and data pipelines makes up 60% of the bill. Design a platform that attributes cost to teams and helps them reduce it.",
+    "focusAreas": [
+      "Data sources: billing exports, tags and labels, Kubernetes usage metrics",
+      "Allocating shared costs (requests vs usage, idle capacity)",
+      "Ownership metadata and tag compliance",
+      "Showback vs chargeback",
+      "Unit economics (cost per request, per customer)",
+      "Driving action: recommendations, budgets, anomaly alerts",
+      "Data freshness and accuracy tradeoffs"
+    ],
+    "hints": [
+      "Untagged resources are usually the biggest gap. How do you enforce tags at creation time?",
+      "Charging on Kubernetes requests rewards right-sizing; charging on usage ignores waste.",
+      "Teams act on cost when it's visible, trended and tied to something they own."
+    ]
+  },
+  {
+    "id": "multi-region-failover",
+    "title": "Multi-region failover",
+    "difficulty": "senior-staff",
+    "prompt": "Your core product runs in a single cloud region. A regional outage last year took the business down for 9 hours. Leadership wants to survive the loss of a region with under 15 minutes of downtime and no more than 1 minute of data loss. Design the platform capabilities that make this possible for about 150 services.",
+    "focusAreas": [
+      "Active-active vs active-passive (warm standby), and the cost of each",
+      "Data replication: synchronous vs asynchronous, conflict handling, RPO",
+      "Traffic management: DNS, global load balancing, health checks",
+      "Stateful services and regional dependencies",
+      "Failover decision-making: automated or human",
+      "Regular failover testing (game days)",
+      "Making services region-aware without every team becoming an expert"
+    ],
+    "hints": [
+      "An RPO of 1 minute rules out some backup-based approaches. Which ones?",
+      "A failover you never test will not work when you need it.",
+      "Hidden single-region dependencies (identity, secrets, CI, DNS control plane) are where these plans fail."
+    ]
+  }
+]

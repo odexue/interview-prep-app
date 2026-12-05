@@ -1,0 +1,7 @@
+{
+  "title": "Retry with exponential backoff and jitter",
+  "difficulty": "medium",
+  "tags": ["reliability", "backoff", "context"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["delay sequence capped at MaxDelay", "jitter scales the delay", "permanent errors stop immediately", "context cancellation during sleep", "MaxAttempts of 1 means no retries", "no sleep after the final attempt"]
+}

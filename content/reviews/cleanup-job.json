@@ -1,0 +1,39 @@
+{
+  "id": "cleanup-job",
+  "title": "Nightly cleanup of stale preview environments",
+  "language": "python",
+  "description": "Adds a cron job that deletes preview environments whose pull requests closed more than 3 days ago.",
+  "diff": "diff --git a/jobs/cleanup_previews.py b/jobs/cleanup_previews.py\nnew file mode 100644\n--- /dev/null\n+++ b/jobs/cleanup_previews.py\n@@ -0,0 +1,31 @@\n+import datetime as dt\n+import logging\n+\n+from platform_sdk import github, previews\n+\n+log = logging.getLogger(__name__)\n+MAX_AGE = dt.timedelta(days=3)\n+\n+\n+def run() -> None:\n+    cutoff = dt.datetime.now(dt.timezone.utc) - MAX_AGE\n+    deleted = 0\n+    for env in previews.list_all():\n+        pr = github.get_pull_request(env.repo, env.pr_number)\n+        env.closed_at = pr.closed_at\n+        if not env.closed_at or env.closed_at > cutoff:\n+            try:\n+                previews.delete(env.id)\n+                deleted += 1\n+            except Exception:\n+                pass\n+    log.info(\"cleanup finished, deleted %d environments\", deleted)\n+\n+\n+if __name__ == \"__main__\":\n+    run()",
+  "plantedIssues": [
+    {
+      "id": "n-plus-one",
+      "line": 19,
+      "severity": "minor",
+      "summary": "Fetches each environment's PR individually inside the loop (N+1 API calls), which hits rate limits with many environments."
+    },
+    {
+      "id": "wrong-comparison",
+      "line": 21,
+      "severity": "critical",
+      "summary": "The age check is inverted: it deletes environments closed LESS than 3 days ago (closed_at > cutoff), including ones just closed."
+    },
+    {
+      "id": "open-prs",
+      "line": 21,
+      "severity": "critical",
+      "summary": "Environments with closed_at = None (PR still open) are treated as closed because None falls through to the delete branch via `not env.closed_at or ...`."
+    },
+    {
+      "id": "no-dry-run",
+      "line": 23,
+      "severity": "major",
+      "summary": "Destructive bulk deletion with no dry-run mode, no cap on how many environments are deleted per run, and no confirmation, so a bug wipes everything."
+    },
+    {
+      "id": "swallow-errors",
+      "line": 25,
+      "severity": "minor",
+      "summary": "Exceptions from delete are swallowed with a bare except/pass and the job still reports success, hiding partial failures."
+    }
+  ]
+}

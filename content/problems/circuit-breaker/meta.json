@@ -1,0 +1,7 @@
+{
+  "title": "Circuit breaker",
+  "difficulty": "hard",
+  "tags": ["reliability", "state-machines", "concurrency"],
+  "timeLimitMin": 40,
+  "hiddenTestThemes": ["success resets the consecutive failure count", "open state never calls fn", "half-open allows exactly one concurrent trial", "failed trial reopens and restarts the timeout", "successful trial closes", "concurrent callers"]
+}

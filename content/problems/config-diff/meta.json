@@ -1,0 +1,7 @@
+{
+  "title": "Config diff",
+  "difficulty": "medium",
+  "tags": ["recursion", "config-management", "maps"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["removed keys", "whole nested map added or removed", "map replaced by a scalar", "lists compared as whole values", "sorted output", "identical configs give no changes"]
+}

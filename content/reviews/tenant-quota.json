@@ -1,0 +1,33 @@
+{
+  "id": "tenant-quota",
+  "title": "Per-tenant namespace quota admission check",
+  "language": "go",
+  "description": "Adds a check to the platform's admission service that rejects pods when a tenant namespace would exceed its CPU quota.",
+  "diff": "diff --git a/admission/quota.go b/admission/quota.go\nnew file mode 100644\n--- /dev/null\n+++ b/admission/quota.go\n@@ -0,0 +1,39 @@\n+package admission\n+\n+import (\n+\t\"context\"\n+\t\"log\"\n+\n+\tcorev1 \"k8s.io/api/core/v1\"\n+)\n+\n+type QuotaChecker struct {\n+\tstore QuotaStore\n+}\n+\n+func (q *QuotaChecker) Admit(ctx context.Context, pod *corev1.Pod) (bool, string) {\n+\tquota, err := q.store.QuotaMillicores(ctx, pod.Namespace)\n+\tif err != nil {\n+\t\tlog.Printf(\"quota lookup failed for %s: %v\", pod.Namespace, err)\n+\t\treturn true, \"\"\n+\t}\n+\tused, err := q.store.UsedMillicores(ctx, pod.Namespace)\n+\tif err != nil {\n+\t\treturn false, \"could not read usage\"\n+\t}\n+\tvar requested int32\n+\tfor _, c := range pod.Spec.Containers {\n+\t\trequested += int32(c.Resources.Limits.Cpu().MilliValue())\n+\t}\n+\tif int64(used)+int64(requested) > quota {\n+\t\treturn false, \"namespace CPU quota exceeded\"\n+\t}\n+\treturn true, \"\"\n+}",
+  "plantedIssues": [
+    {
+      "id": "fail-open",
+      "line": 23,
+      "severity": "critical",
+      "summary": "If fetching the quota fails, the error is logged and the pod is admitted (fail-open) for every tenant, silently disabling the guardrail during outages."
+    },
+    {
+      "id": "int-overflow",
+      "line": 29,
+      "severity": "minor",
+      "summary": "Millicores are summed into an int32, which overflows for large namespaces (int32 max is about 2.1M millicores)."
+    },
+    {
+      "id": "limits-not-requests",
+      "line": 31,
+      "severity": "major",
+      "summary": "Quota is compared against container limits, but the scheduler and ResourceQuota account CPU by requests; pods without limits are counted as zero."
+    },
+    {
+      "id": "toctou",
+      "line": 33,
+      "severity": "major",
+      "summary": "Check-then-act race: usage is read, compared, and the pod admitted without any reservation or lock, so concurrent admissions can all pass and exceed the quota."
+    }
+  ]
+}

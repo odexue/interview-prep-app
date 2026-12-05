@@ -1,0 +1,33 @@
+{
+  "id": "metrics-cache",
+  "title": "Cache service metadata in memory",
+  "language": "go",
+  "description": "Adds an in-process cache for service metadata so the platform API stops querying the catalog on every request. A background goroutine refreshes entries.",
+  "diff": "diff --git a/internal/catalog/cache.go b/internal/catalog/cache.go\nnew file mode 100644\n--- /dev/null\n+++ b/internal/catalog/cache.go\n@@ -0,0 +1,44 @@\n+package catalog\n+\n+import \"time\"\n+\n+type Metadata struct {\n+\tOwner string\n+\tTier  int\n+}\n+\n+type Cache struct {\n+\tclient  *Client\n+\tentries map[string]Metadata\n+}\n+\n+func NewCache(client *Client) *Cache {\n+\tc := &Cache{client: client, entries: map[string]Metadata{}}\n+\tgo c.refreshLoop()\n+\treturn c\n+}\n+\n+func (c *Cache) Get(name string) (Metadata, error) {\n+\tif m, ok := c.entries[name]; ok {\n+\t\treturn m, nil\n+\t}\n+\tm, err := c.client.Fetch(name)\n+\tif err != nil {\n+\t\treturn Metadata{}, err\n+\t}\n+\tc.entries[name] = m\n+\treturn m, nil\n+}\n+\n+func (c *Cache) refreshLoop() {\n+\tticker := time.NewTicker(30 * time.Second)\n+\tfor range ticker.C {\n+\t\tfor name := range c.entries {\n+\t\t\tm, _ := c.client.Fetch(name)\n+\t\t\tc.entries[name] = m\n+\t\t}\n+\t}\n+}",
+  "plantedIssues": [
+    {
+      "id": "goroutine-leak",
+      "line": 22,
+      "severity": "major",
+      "summary": "The refresh goroutine loops forever with no way to stop it (no context or stop channel), so every NewCache call leaks a goroutine and its ticker."
+    },
+    {
+      "id": "data-race",
+      "line": 27,
+      "severity": "critical",
+      "summary": "The map is read in Get and written by the refresh goroutine with no mutex, which is a data race (and concurrent map writes can crash the process)."
+    },
+    {
+      "id": "thundering-herd",
+      "line": 30,
+      "severity": "minor",
+      "summary": "On a miss every concurrent caller fetches from the catalog at once; there's no single-flight, so a cold start stampedes the catalog."
+    },
+    {
+      "id": "ignored-error",
+      "line": 42,
+      "severity": "major",
+      "summary": "Errors from the catalog fetch are ignored and the entry is overwritten with an empty value, so a catalog outage blanks the cache."
+    }
+  ]
+}

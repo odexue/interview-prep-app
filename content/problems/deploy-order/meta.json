@@ -1,0 +1,7 @@
+{
+  "title": "Deploy order",
+  "difficulty": "medium",
+  "tags": ["graphs", "topological-sort", "release-engineering"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["deterministic alphabetical tie-breaking", "services that appear only as dependencies", "self-dependency is a cycle", "cycle in part of the graph", "duplicate dependency entries", "large graphs"]
+}

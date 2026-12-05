@@ -1,0 +1,7 @@
+{
+  "title": "LRU cache",
+  "difficulty": "medium",
+  "tags": ["caching", "linked-lists", "hash-maps", "concurrency"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["capacity of one", "updating a key refreshes recency without growing", "eviction order after reads", "O(1) operations at large scale", "concurrent readers and writers"]
+}

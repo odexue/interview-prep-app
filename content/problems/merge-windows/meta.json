@@ -1,0 +1,7 @@
+{
+  "title": "Merge maintenance windows",
+  "difficulty": "warm-up",
+  "tags": ["intervals", "sorting"],
+  "timeLimitMin": 20,
+  "hiddenTestThemes": ["empty input", "windows fully contained in others", "input must not be mutated", "large unsorted input"]
+}

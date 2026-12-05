@@ -1,0 +1,7 @@
+{
+  "title": "Idempotency store",
+  "difficulty": "medium",
+  "tags": ["concurrency", "api-design", "caching"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["concurrent duplicates run fn once", "waiters receive the same error", "errors are not cached", "different keys do not block each other", "many keys concurrently"]
+}

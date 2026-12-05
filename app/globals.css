@@ -1,26 +1,127 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f0ec;
+  --border: #e2e2dc;
+  --text: #1b1b18;
+  --muted: #6b6b63;
+  --accent: #3b5bdb;
+  --accent-contrast: #ffffff;
+  --good: #2b8a3e;
+  --warn: #c77700;
+  --bad: #c92a2a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #121211;
+    --surface: #1b1b19;
+    --surface-2: #242421;
+    --border: #33332f;
+    --text: #ececea;
+    --muted: #9c9c94;
+    --accent: #7c93f2;
+    --accent-contrast: #0e1222;
+    --good: #69db7c;
+    --warn: #ffc078;
+    --bad: #ff8787;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-border bg-surface p-5;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-medium transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-accent bg-accent text-accent-contrast hover:bg-accent hover:opacity-90;
+  }
+  .input {
+    @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs text-muted;
+  }
+  .page-title {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  .muted {
+    @apply text-muted;
+  }
+
+  /* Minimal styles for rendered Markdown (chat replies, notes, problems). */
+  .md {
+    @apply text-sm leading-relaxed;
+  }
+  .md > * + * {
+    @apply mt-3;
+  }
+  .md h1 {
+    @apply text-xl font-semibold;
+  }
+  .md h2 {
+    @apply text-lg font-semibold;
+  }
+  .md h3 {
+    @apply font-semibold;
+  }
+  .md ul {
+    @apply list-disc pl-5;
+  }
+  .md ol {
+    @apply list-decimal pl-5;
+  }
+  .md li + li {
+    @apply mt-1;
+  }
+  .md code {
+    @apply rounded bg-surface-2 px-1 py-0.5 font-mono text-[0.85em];
+  }
+  .md pre {
+    @apply overflow-x-auto rounded-lg bg-surface-2 p-3;
+  }
+  .md pre code {
+    @apply bg-transparent p-0;
+  }
+  .md a {
+    @apply text-accent underline;
+  }
+  .md table {
+    @apply w-full border-collapse text-left;
+  }
+  .md th,
+  .md td {
+    @apply border border-border px-2 py-1;
+  }
+  .md blockquote {
+    @apply border-l-2 border-border pl-3 text-muted;
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "title": "Token bucket rate limiter",
+  "difficulty": "medium",
+  "tags": ["rate-limiting", "concurrency", "time"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["fractional refill accumulates", "refill never exceeds capacity", "AllowN is all-or-nothing", "requests larger than capacity", "clock going backwards", "concurrent callers never over-admit"]
+}

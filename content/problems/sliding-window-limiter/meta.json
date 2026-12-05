@@ -1,0 +1,7 @@
+{
+  "title": "Per-client sliding window limiter",
+  "difficulty": "medium",
+  "tags": ["rate-limiting", "queues", "concurrency"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["exact window boundary expiry", "rejected requests not recorded", "independent clients", "memory bounded for busy clients", "concurrent callers"]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Semantic version sort",
+  "difficulty": "medium",
+  "tags": ["parsing", "sorting", "release-engineering"],
+  "timeLimitMin": 30,
+  "hiddenTestThemes": ["numeric vs alphanumeric pre-release identifiers", "shorter pre-release is lower", "build metadata ignored and order stable", "leading v accepted", "invalid versions (leading zeros, missing parts, empty identifiers)", "multi-digit numbers compare numerically"]
+}

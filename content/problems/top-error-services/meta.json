@@ -1,0 +1,7 @@
+{
+  "title": "Top error-producing services",
+  "difficulty": "warm-up",
+  "tags": ["logs", "hash-maps", "sorting"],
+  "timeLimitMin": 20,
+  "hiddenTestThemes": ["ties broken by name", "malformed and empty lines", "k larger than number of services", "k = 0", "level must match exactly"]
+}

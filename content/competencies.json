@@ -1,0 +1,122 @@
+[
+  {
+    "id": "strategy",
+    "title": "Technical strategy and vision",
+    "description": "Sets multi-quarter technical direction for a platform area, ties it to business outcomes, and gets it adopted.",
+    "staffSignals": [
+      "Wrote or drove a strategy doc that changed what several teams built",
+      "Framed tradeoffs in business terms (cost, velocity, risk), not only technical ones",
+      "Said no to good ideas to protect focus"
+    ],
+    "questions": [
+      "Tell me about a technical direction you set that other teams had to adopt.",
+      "Describe a time you killed or deprioritized a project you believed in. Why?",
+      "How did you decide what your platform should NOT do?"
+    ]
+  },
+  {
+    "id": "influence",
+    "title": "Influence without authority",
+    "description": "Moves peers, other teams and leadership toward a decision without being their manager.",
+    "staffSignals": [
+      "Built alignment through written proposals, prototypes or data",
+      "Changed a senior stakeholder's mind",
+      "Found the real objection behind a stated one"
+    ],
+    "questions": [
+      "Tell me about a time you needed a team you had no authority over to change course.",
+      "Describe a proposal of yours that was initially rejected. What happened next?",
+      "How have you handled a stakeholder who kept blocking a platform migration?"
+    ]
+  },
+  {
+    "id": "cross-team",
+    "title": "Leading cross-team initiatives",
+    "description": "Plans and drives work spanning several teams: sequencing, dependencies, communication and follow-through.",
+    "staffSignals": [
+      "Led an effort across 3+ teams to a measurable finish",
+      "Designed the rollout and migration path, not just the end state",
+      "Kept momentum through re-orgs, priority changes or setbacks"
+    ],
+    "questions": [
+      "Walk me through the largest cross-team project you led end to end.",
+      "Tell me about a migration where most of the work had to be done by other teams.",
+      "Describe a cross-team project that went off track. How did you recover it?"
+    ]
+  },
+  {
+    "id": "ambiguity",
+    "title": "Handling ambiguity",
+    "description": "Turns vague problems into a clear framing, a plan and early signal, without waiting for perfect information.",
+    "staffSignals": [
+      "Defined the problem before others agreed one existed",
+      "Used cheap experiments or prototypes to reduce uncertainty",
+      "Made a reversible decision quickly and an irreversible one carefully"
+    ],
+    "questions": [
+      "Tell me about a problem you were handed with no clear owner or definition.",
+      "Describe a decision you made with incomplete data. How did it turn out?",
+      "How did you figure out what to build first on a new platform?"
+    ]
+  },
+  {
+    "id": "mentoring",
+    "title": "Mentoring and raising the bar",
+    "description": "Grows other engineers and raises engineering standards across the organization.",
+    "staffSignals": [
+      "Helped someone grow into a larger scope (e.g. a promotion)",
+      "Created a standard, review practice or guild that outlived their involvement",
+      "Multiplied impact through others instead of doing it all themselves"
+    ],
+    "questions": [
+      "Tell me about someone whose growth you significantly influenced.",
+      "Describe a practice or standard you introduced that raised quality across teams.",
+      "Tell me about a time you deliberately let someone else own work you could have done faster."
+    ]
+  },
+  {
+    "id": "platform-product",
+    "title": "Platform as a product",
+    "description": "Treats internal engineers as customers: discovers needs, drives adoption, measures developer experience.",
+    "staffSignals": [
+      "Used customer research, surveys or usage data to shape the platform",
+      "Drove adoption through paved paths rather than mandates",
+      "Defined and moved developer-experience metrics (lead time, onboarding time, satisfaction)"
+    ],
+    "questions": [
+      "How did you find out what your internal customers actually needed?",
+      "Tell me about a platform capability that nobody adopted. What did you learn?",
+      "How did you measure whether your platform was making engineers more productive?"
+    ]
+  },
+  {
+    "id": "operations",
+    "title": "Operational excellence and incident leadership",
+    "description": "Leads during incidents and builds the reliability practices (SLOs, postmortems, on-call health) that prevent them.",
+    "staffSignals": [
+      "Was incident commander or technical lead on a major outage",
+      "Turned postmortem findings into systemic fixes across teams",
+      "Introduced SLOs or error budgets that changed prioritization"
+    ],
+    "questions": [
+      "Tell me about the worst production incident you were involved in.",
+      "Describe a systemic reliability improvement you drove after an incident.",
+      "How have you balanced reliability work against feature pressure?"
+    ]
+  },
+  {
+    "id": "conflict",
+    "title": "Conflict and disagreement",
+    "description": "Disagrees productively, resolves technical conflict, and commits once a decision is made.",
+    "staffSignals": [
+      "Resolved a deep technical disagreement between senior engineers or teams",
+      "Disagreed with leadership respectfully and with evidence",
+      "Disagreed and committed, then helped the chosen path succeed"
+    ],
+    "questions": [
+      "Tell me about a strong technical disagreement you had with a peer.",
+      "Describe a time you disagreed with your manager or a director.",
+      "Tell me about a decision you disagreed with but committed to anyway."
+    ]
+  }
+]

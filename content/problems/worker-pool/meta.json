@@ -1,0 +1,7 @@
+{
+  "title": "Bounded worker pool with cancellation",
+  "difficulty": "hard",
+  "tags": ["concurrency", "context", "asyncio", "goroutines"],
+  "timeLimitMin": 40,
+  "hiddenTestThemes": ["concurrency never exceeds the limit", "results in input order", "first error cancels in-flight work and stops new work", "parent context cancellation", "no goroutine leaks", "empty input"]
+}

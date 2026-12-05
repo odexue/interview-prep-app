@@ -1,0 +1,39 @@
+{
+  "id": "deploy-webhook",
+  "title": "Add deploy webhook handler",
+  "language": "go",
+  "description": "Adds an HTTP handler that the CI system calls when a build finishes. It records the deploy and notifies the release service.",
+  "diff": "diff --git a/internal/deploy/webhook.go b/internal/deploy/webhook.go\nnew file mode 100644\n--- /dev/null\n+++ b/internal/deploy/webhook.go\n@@ -0,0 +1,52 @@\n+package deploy\n+\n+import (\n+\t\"encoding/json\"\n+\t\"io\"\n+\t\"log\"\n+\t\"net/http\"\n+)\n+\n+type BuildEvent struct {\n+\tBuildID string `json:\"build_id\"`\n+\tService string `json:\"service\"`\n+\tCommit  string `json:\"commit\"`\n+\tStatus  string `json:\"status\"`\n+}\n+\n+type Handler struct {\n+\tDB         *DB\n+\tReleaseURL string\n+}\n+\n+func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {\n+\tlog.Printf(\"webhook from %s auth=%s\", r.RemoteAddr, r.Header.Get(\"Authorization\"))\n+\tif !h.authorized(r) {\n+\t\thttp.Error(w, \"unauthorized\", http.StatusUnauthorized)\n+\t\treturn\n+\t}\n+\n+\tbody, err := io.ReadAll(r.Body)\n+\tif err != nil {\n+\t\thttp.Error(w, \"bad body\", http.StatusBadRequest)\n+\t\treturn\n+\t}\n+\tvar ev BuildEvent\n+\tif err := json.Unmarshal(body, &ev); err != nil {\n+\t\thttp.Error(w, \"bad json\", http.StatusBadRequest)\n+\t\treturn\n+\t}\n+\tif ev.Status != \"success\" {\n+\t\tw.WriteHeader(http.StatusNoContent)\n+\t\treturn\n+\t}\n+\n+\tif err := h.DB.InsertDeploy(ev.Service, ev.Commit, ev.BuildID); err != nil {\n+\t\thttp.Error(w, \"db error\", http.StatusInternalServerError)\n+\t\treturn\n+\t}\n+\tresp, err := http.Get(h.ReleaseURL + \"/notify?service=\" + ev.Service)\n+\tif err != nil {\n+\t\tlog.Printf(\"notify failed: %v\", err)\n+\t}\n+\t_ = resp\n+\tw.WriteHeader(http.StatusAccepted)\n+}",
+  "plantedIssues": [
+    {
+      "id": "secret-log",
+      "line": 28,
+      "severity": "critical",
+      "summary": "Logs the full Authorization header (a bearer token) on every request."
+    },
+    {
+      "id": "body-unbounded",
+      "line": 34,
+      "severity": "major",
+      "summary": "Reads the request body with no size limit (io.ReadAll on r.Body), so a huge payload can exhaust memory."
+    },
+    {
+      "id": "non-idempotent",
+      "line": 49,
+      "severity": "major",
+      "summary": "CI retries webhooks; the handler inserts a new deploy row on every delivery with no idempotency check on build ID, creating duplicates."
+    },
+    {
+      "id": "no-timeout",
+      "line": 53,
+      "severity": "major",
+      "summary": "Outbound call to the release service uses http.Get with the default client, which has no timeout, so a slow dependency hangs handler goroutines forever."
+    },
+    {
+      "id": "resp-leak",
+      "line": 57,
+      "severity": "minor",
+      "summary": "The response body from the release service is never closed, leaking connections."
+    }
+  ]
+}

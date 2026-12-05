@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------- Flashcards ----------
+
+model Deck {
+  id          String @id // slug, e.g. "kubernetes"
+  title       String
+  description String
+  cards       Card[]
+}
+
+model Card {
+  id      String      @id // "<deck>:<n>"
+  deckId  String
+  deck    Deck        @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  front   String
+  back    String
+  tags    Json        @default("[]")
+  state   CardState?
+  reviews ReviewLog[]
+}
+
+model CardState {
+  cardId       String   @id
+  card         Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  ease         Float    @default(2.5)
+  intervalDays Int      @default(0)
+  reps         Int      @default(0)
+  lapses       Int      @default(0)
+  dueAt        DateTime @default(now())
+}
+
+model ReviewLog {
+  id         Int      @id @default(autoincrement())
+  cardId     String
+  card       Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  rating     Int // 0 again, 1 hard, 2 good, 3 easy
+  reviewedAt DateTime @default(now())
+
+  @@index([reviewedAt])
+}
+
+// ---------- System design ----------
+
+model Scenario {
+  id         String          @id // slug
+  title      String
+  prompt     String
+  focusAreas Json            @default("[]")
+  hints      Json            @default("[]")
+  difficulty String
+  attempts   DesignAttempt[]
+  mocks      MockSession[]
+}
+
+model DesignAttempt {
+  id          Int      @id @default(autoincrement())
+  scenarioId  String
+  scenario    Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  notes       String
+  durationSec Int
+  aiReview    Json?
+  createdAt   DateTime @default(now())
+}
+
+// ---------- Behavioral ----------
+
+model Story {
+  id           Int      @id @default(autoincrement())
+  title        String
+  situation    String   @default("")
+  task         String   @default("")
+  action       String   @default("")
+  result       String   @default("")
+  metrics      String   @default("")
+  competencies Json     @default("[]") // competency ids
+  aiFeedback   Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ---------- Mock interviews ----------
+
+model MockSession {
+  id           String    @id @default(cuid())
+  type         String // system-design | behavioral | deep-dive | coding
+  scenarioId   String?
+  scenario     Scenario? @relation(fields: [scenarioId], references: [id], onDelete: SetNull)
+  problemSlug  String?
+  problem      Problem?  @relation(fields: [problemSlug], references: [slug], onDelete: SetNull)
+  language     String? // coding mocks: go | python
+  hintLevel    String? // coding mocks: none | light | generous
+  status       String    @default("active") // active | graded
+  backend      String // api | cli
+  cliSessionId String?
+  messages     Json      @default("[]") // Anthropic MessageParam[] (api) or display transcript (cli)
+  transcript   Json      @default("[]") // [{role, text}] for display, both backends
+  grade        Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// ---------- Coding ----------
+
+model Problem {
+  slug       String        @id
+  title      String
+  difficulty String
+  tags       Json          @default("[]")
+  attempts   CodeAttempt[]
+  drafts     CodeDraft[]
+  mocks      MockSession[]
+}
+
+model CodeAttempt {
+  id          Int      @id @default(autoincrement())
+  problemSlug String
+  problem     Problem  @relation(fields: [problemSlug], references: [slug], onDelete: Cascade)
+  language    String
+  kind        String // run | submit
+  code        String
+  results     Json
+  passed      Boolean
+  durationSec Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model CodeDraft {
+  problemSlug String
+  problem     Problem  @relation(fields: [problemSlug], references: [slug], onDelete: Cascade)
+  language    String
+  code        String
+  updatedAt   DateTime @updatedAt
+
+  @@id([problemSlug, language])
+}
+
+model ReviewAttempt {
+  id        Int      @id @default(autoincrement())
+  reviewId  String
+  comments  Json
+  grade     Json?
+  createdAt DateTime @default(now())
+}
+
+// ---------- App settings ----------
+
+model AppSetting {
+  key   String @id
+  value String
+}

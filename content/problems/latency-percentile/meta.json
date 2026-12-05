@@ -1,0 +1,7 @@
+{
+  "title": "Latency percentile",
+  "difficulty": "warm-up",
+  "tags": ["observability", "sorting", "math"],
+  "timeLimitMin": 15,
+  "hiddenTestThemes": ["empty input", "p out of range (0, negative, over 100)", "single value", "input must not be mutated", "exact rank boundaries"]
+}

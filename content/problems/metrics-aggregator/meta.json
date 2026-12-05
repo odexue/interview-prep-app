@@ -1,0 +1,7 @@
+{
+  "title": "Sliding-window service metrics",
+  "difficulty": "hard",
+  "tags": ["observability", "sliding-window", "concurrency"],
+  "timeLimitMin": 40,
+  "hiddenTestThemes": ["window boundary is exclusive of now - window", "out-of-order events", "per-service isolation", "p99 nearest rank with small counts", "old events dropped to bound memory", "concurrent recording"]
+}

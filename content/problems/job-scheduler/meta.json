@@ -1,0 +1,7 @@
+{
+  "title": "Job scheduler with priorities and retries",
+  "difficulty": "hard",
+  "tags": ["heaps", "queues", "ci-cd", "state-machines"],
+  "timeLimitMin": 40,
+  "hiddenTestThemes": ["FIFO within equal priority", "retried jobs go to the back of their priority", "exact retry count before dead-lettering", "errors for duplicate IDs and non-running jobs", "MaxRetries of 0", "large queues"]
+}

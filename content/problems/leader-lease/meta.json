@@ -1,0 +1,7 @@
+{
+  "title": "Leader lease with fencing tokens",
+  "difficulty": "hard",
+  "tags": ["distributed-systems", "leader-election", "concurrency"],
+  "timeLimitMin": 40,
+  "hiddenTestThemes": ["expiry exactly at the deadline", "re-acquire by the holder keeps its token", "renew or release with a stale token fails", "tokens increase on every new grant", "store rejects writes from a paused old leader", "concurrent acquire grants exactly one leader"]
+}

@@ -1,0 +1,7 @@
+{
+  "title": "TTL cache",
+  "difficulty": "medium",
+  "tags": ["caching", "time", "concurrency"],
+  "timeLimitMin": 25,
+  "hiddenTestThemes": ["expiry exactly at the deadline", "overwriting resets the TTL", "Len ignores expired entries", "Purge count", "concurrent access"]
+}

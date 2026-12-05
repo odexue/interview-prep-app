@@ -1,0 +1,33 @@
+{
+  "id": "log-shipper",
+  "title": "Batch log shipping to the observability pipeline",
+  "language": "python",
+  "description": "Changes the log shipper agent to buffer lines and send them in batches to cut request volume.",
+  "diff": "diff --git a/agent/shipper.py b/agent/shipper.py\n--- a/agent/shipper.py\n+++ b/agent/shipper.py\n@@ -1,18 +1,40 @@\n import threading\n \n import requests\n \n+from agent.metrics import counter\n+\n+BATCH_SIZE = 500\n+\n \n class Shipper:\n     def __init__(self, url: str):\n         self.url = url\n+        self.buffer: list[str] = []\n+        self.lock = threading.Lock()\n \n-    def ship(self, line: str) -> None:\n-        requests.post(self.url, data=line, timeout=2)\n+    def ship(self, line: str, path: str) -> None:\n+        counter(\"log_lines_total\", labels={\"path\": path}).inc()\n+        with self.lock:\n+            self.buffer.append(line)\n+            if len(self.buffer) >= BATCH_SIZE:\n+                batch, self.buffer = self.buffer, []\n+                try:\n+                    requests.post(self.url, data=\"\\n\".join(batch), timeout=2)\n+                except requests.RequestException:\n+                    self.buffer = batch + self.buffer",
+  "plantedIssues": [
+    {
+      "id": "cardinality",
+      "line": 23,
+      "severity": "minor",
+      "summary": "Adds the full request path as a metric label, which explodes metric cardinality (paths contain IDs)."
+    },
+    {
+      "id": "lost-on-shutdown",
+      "line": 26,
+      "severity": "major",
+      "summary": "Buffered lines are never flushed on shutdown (no close/atexit/signal handling), so up to a batch of logs is lost on every deploy."
+    },
+    {
+      "id": "lock-held-io",
+      "line": 29,
+      "severity": "major",
+      "summary": "The network send happens while holding the lock, so every logging call in the app blocks behind a slow collector."
+    },
+    {
+      "id": "unbounded-buffer",
+      "line": 31,
+      "severity": "critical",
+      "summary": "The buffer grows without limit when the collector is down (failed batches are re-added with no cap), so the agent eventually OOMs the host."
+    }
+  ]
+}

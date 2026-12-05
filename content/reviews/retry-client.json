@@ -1,0 +1,39 @@
+{
+  "id": "retry-client",
+  "title": "Add retries to the inventory client",
+  "language": "python",
+  "description": "Wraps calls to the inventory service with retries so transient failures stop paging the on-call.",
+  "diff": "diff --git a/inventory/client.py b/inventory/client.py\n--- a/inventory/client.py\n+++ b/inventory/client.py\n@@ -1,20 +1,38 @@\n import time\n \n import requests\n \n \n class InventoryClient:\n     def __init__(self, base_url: str):\n         self.base_url = base_url\n \n+    def _with_retries(self, fn):\n+        while True:\n+            try:\n+                resp = fn()\n+                resp.raise_for_status()\n+                return resp.json()\n+            except Exception:\n+                time.sleep(0.1)\n+\n     def get_stock(self, sku: str) -> int:\n-        resp = requests.get(f\"{self.base_url}/stock/{sku}\")\n-        resp.raise_for_status()\n-        return resp.json()[\"count\"]\n+        data = self._with_retries(lambda: requests.get(f\"{self.base_url}/stock/{sku}\"))\n+        return data[\"count\"]\n \n     def reserve(self, sku: str, qty: int) -> str:\n-        resp = requests.post(f\"{self.base_url}/reservations\", json={\"sku\": sku, \"qty\": qty})\n-        resp.raise_for_status()\n-        return resp.json()[\"id\"]\n+        data = self._with_retries(\n+            lambda: requests.post(f\"{self.base_url}/reservations\", json={\"sku\": sku, \"qty\": qty})\n+        )\n+        return data[\"id\"]",
+  "plantedIssues": [
+    {
+      "id": "unbounded-retry",
+      "line": 15,
+      "severity": "critical",
+      "summary": "The while True loop retries forever with no max attempts or deadline, so an outage turns into infinite retries."
+    },
+    {
+      "id": "retries-4xx",
+      "line": 20,
+      "severity": "major",
+      "summary": "All exceptions are retried, including 4xx client errors like 400/404 that will never succeed."
+    },
+    {
+      "id": "no-backoff",
+      "line": 21,
+      "severity": "major",
+      "summary": "Retries use a fixed 0.1s sleep with no exponential backoff or jitter, so every client retries in lockstep and amplifies load during an outage (retry storm)."
+    },
+    {
+      "id": "no-timeout",
+      "line": 27,
+      "severity": "minor",
+      "summary": "requests calls have no timeout, so a hung connection blocks forever and the retry never triggers."
+    },
+    {
+      "id": "non-idempotent-post",
+      "line": 34,
+      "severity": "major",
+      "summary": "reserve() is a POST that creates a reservation; retrying it after a timeout can double-reserve because there's no idempotency key."
+    }
+  ]
+}

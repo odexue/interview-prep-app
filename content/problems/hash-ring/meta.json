@@ -1,0 +1,7 @@
+{
+  "title": "Consistent hashing ring",
+  "difficulty": "medium",
+  "tags": ["distributed-systems", "hashing", "binary-search"],
+  "timeLimitMin": 35,
+  "hiddenTestThemes": ["empty ring", "removing a node only moves that node's keys", "adding a node moves about 1/n of keys", "balanced distribution with many replicas", "idempotent add and remove", "wrap-around"]
+}
